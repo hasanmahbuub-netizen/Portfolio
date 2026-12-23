@@ -4,7 +4,7 @@ import { KITTY } from './content.js';
 import { Story } from './bits.jsx';
 import { track, step, lin, useStill, useTall } from './scroll.js';
 
-const N = DOTS.length / 4, SHOPS = 300, CX = .5, CY = .27;
+const N = DOTS.length / 4, SHOPS = 300, CX = .49, CY = .4;
 const VS = `attribute vec2 a; attribute vec4 b; uniform vec2 res, org; uniform float size, zoom, keep, gone, lit, d; uniform vec4 grid; uniform vec2 cr; varying vec3 col; varying float al, rad;
 void main(){ float idx=b.z; vec2 c=vec2(${CX},${CY}); vec2 p=org+((a-c)*zoom+c)*size; float r=b.x*size*zoom*.0051;
  vec3 ink=vec3(.078,.071,.059), red=vec3(.843,.149,.118); col=mix(ink,red,b.y); al=1.;
@@ -19,7 +19,7 @@ function layout() {
   const c = Math.min(w * .5 / cols, (h - 190) / rows); return { cols, size: h * .98, ox: .7, cell: c, gx: w - c * cols - Math.max(28, w * .05), gy: (h - c * rows) / 2 + 26, tall };
 }
 
-/* His photograph is made of dots. Closer, and 300 of them turn out to be shops. */
+/* The portrait is made of dots. It stands against the right edge, where the photo is cropped at the shoulder. Closer, and 300 of them turn out to be shops. */
 export default function Dots() {
   const box = useRef(), cv = useRef(), num = useRef(), a = useRef(), b = useRef(), c = useRef(); const still = useStill(), tall = useTall();
   useEffect(() => {
@@ -36,7 +36,7 @@ export default function Dots() {
     const draw = (p0) => {
       const p = still ? 1 : p0; L = layout(); const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, k = cv.current; if (k.width !== Math.round(w * d) || k.height !== Math.round(h * d)) { k.width = Math.round(w * d); k.height = Math.round(h * d); } gl.viewport(0, 0, k.width, k.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const z = Math.pow(L.tall ? 7 : 5.4, step(.08, .5, p)), e = lin(.56, .86, p), lit = p < .56 ? 0 : Math.min(SHOPS, Math.max(1, Math.round(Math.pow(SHOPS, e))));
-      gl.uniform2f(u.res, w, h); gl.uniform2f(u.org, w * L.ox - L.size / 2, L.tall ? h - L.size : h - L.size * .97); gl.uniform1f(u.size, L.size); gl.uniform1f(u.zoom, z); gl.uniform1f(u.keep, lin(.36, .56, p)); gl.uniform1f(u.gone, step(.34, .48, p)); gl.uniform1f(u.lit, lit); gl.uniform1f(u.d, d); gl.uniform4f(u.grid, L.gx, L.gy, L.cell, L.cell); gl.uniform2f(u.cr, L.cols, 0); gl.drawArrays(gl.POINTS, 0, N);
+      gl.uniform2f(u.res, w, h); gl.uniform2f(u.org, Math.max(w * L.ox - L.size / 2, w - L.size),  L.tall ? h - L.size : h - L.size * .97); gl.uniform1f(u.size, L.size); gl.uniform1f(u.zoom, z); gl.uniform1f(u.keep, lin(.36, .56, p)); gl.uniform1f(u.gone, step(.34, .48, p)); gl.uniform1f(u.lit, lit); gl.uniform1f(u.d, d); gl.uniform4f(u.grid, L.gx, L.gy, L.cell, L.cell); gl.uniform2f(u.cr, L.cols, 0); gl.drawArrays(gl.POINTS, 0, N);
       num.current.textContent = lit === SHOPS ? '300+' : lit; a.current.style.opacity = 1 - step(.14, .22, p); b.current.style.opacity = step(.3, .37, p) * (1 - step(.5, .55, p)); const s = step(.54, .62, p); c.current.style.opacity = s; c.current.inert = s < .5;
     };
     const tr = track(box.current, draw, { settle: [.4, .87] }); return () => tr.stop();

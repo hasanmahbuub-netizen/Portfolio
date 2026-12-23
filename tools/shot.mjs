@@ -1,7 +1,7 @@
 // node tools/shot.mjs <url> <out.png> <width> <height> [scrollY|#id[+px]] [reduce] ...   Several shots: separate with "--".
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const jobs = []; let cur = []; for (const a of process.argv.slice(2)) { if (a === '--') { jobs.push(cur); cur = []; } else cur.push(a); } jobs.push(cur);
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chr-')), port = 9300 + Math.floor(Math.random() * 500);
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chr-')), port = 10000 + (process.pid % 40000);
 const c = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${tmp}`, '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
 const sl = (ms) => new Promise((r) => setTimeout(r, ms)); let t; for (let i = 0; i < 60; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); if (t) break; } catch { /* not up yet */ } await sl(200); }
 const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; }); let id = 0; const P = {};

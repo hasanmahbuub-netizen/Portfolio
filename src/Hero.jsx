@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Front from './Front.jsx';
-import { film, fit } from './film.js';
+import { art, film, fit } from './film.js';
 import { track, step, mix, useTall, useStill } from './scroll.js';
 
 const now = new Date();
@@ -16,7 +16,7 @@ export default function Hero() {
   const v = tall ? '-m' : '', ratio = tall ? 1560 / 720 : .75, count = tall ? 40 : 60;
   useEffect(() => {
     const L = live.current; if (still) { L.style.opacity = 1; L.style.pointerEvents = ''; return; }
-    const c = cv.current, x = c.getContext('2d'); let tr = null; const f = film(`/film/open${v}`, count, () => tr?.redraw(), () => { for (let i = 0; i < 9; i++) new Image().src = `/pages/p${i}.webp`; }); /* then the booklet, before anyone reaches it */ reel.current = f;
+    const c = cv.current, x = c.getContext('2d'); let tr = null; const f = film(`/film/open${v}`, count, () => tr?.redraw(), () => { for (let i = 0; i < 9; i++) new Image().src = art(`/pages/p${i}.webp`); }); /* then the booklet, before anyone reaches it */ reel.current = f;
     const draw = (p) => {
       const t = Math.min(p / .97, 1), top = step(.4, .97, p); const w = innerWidth, h = innerHeight, s = Math.max(1, h / (w * ratio)), W = w * s, H = w * ratio * s, y = mix((h - H) / 2, 0, top), xx = (w - W) / 2;
       Object.assign(rest.current.style, { width: `${W}px`, height: `${H}px`, transform: `translate(${xx}px,${y}px)` }); if (vid.current) Object.assign(vid.current.style, { width: `${W}px`, height: `${H}px`, transform: `translate(${xx}px,${y}px)` });
@@ -30,13 +30,13 @@ export default function Hero() {
     <>
       <section className="hero" ref={box} aria-label="The front page, folded" id="top">
         <div className="pin">
-          <img ref={rest} className="rest" style={{ opacity: still || spun ? 1 : 0 }} src={`/film/rest${v}.webp`} alt="A folded newspaper, the Mahbub Chronicle. Headline: 300 shops said yes. Now he gets stuck companies moving." fetchPriority="high" />
-          {!still && !spun && <video ref={vid} className="rest" src={`/film/spin${v}.mp4`} autoPlay muted playsInline onPlaying={() => { playing.current = true; reel.current?.start(); }} onEnded={() => setSpun(true)} onError={() => setSpun(true)} />}
+          <img ref={rest} className="rest" style={{ opacity: still || spun ? 1 : 0 }} src={art(`/film/rest${v}.webp`)} alt="A folded newspaper, the Mahbub Chronicle. Headline: From 300 pet shops to Brain Station 23." fetchPriority="high" />
+          {!still && !spun && <video ref={vid} className="rest" src={art(`/film/spin${v}.mp4`)} autoPlay muted playsInline onPlaying={() => { playing.current = true; reel.current?.start(); }} onEnded={() => setSpun(true)} onError={() => setSpun(true)} />}
           <canvas ref={cv} aria-hidden="true" />
           <p className="hint" ref={hint}>Scroll to open the paper</p>
         </div>
       </section>
-      <div className={`live${tall ? ' tall' : ''}`} ref={live}><Front date={date} edition={edition} /></div>
+      <div className={`live${tall ? ' tall' : ''}`} ref={live}><Front date={date} edition={edition} tall={tall} /></div>
     </>
   );
 }

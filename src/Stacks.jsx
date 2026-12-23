@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { KUTUSH } from './content.js';
 import { Story } from './bits.jsx';
-import { film, fit } from './film.js';
+import { art, film, fit } from './film.js';
 import { track, useStill, useTall } from './scroll.js';
 
 /* where the tall pile starts and the labels end in the upright picture, as parts of its height */
@@ -20,7 +20,7 @@ export default function Stacks() {
       if (tall) { x.drawImage(im, 0, 0, iw, 2, 0, 0, w, Y + 1); if (X > 0) { x.drawImage(im, 0, 0, 2, ih, 0, Y, X + 1, H); x.drawImage(im, iw - 2, 0, 2, ih, X + W - 1, Y, X + 1, H); } }
       x.drawImage(im, X, Y, W, H);
     };
-    if (still) { num.current.textContent = '3.25'; const im = new Image(), go = () => im.naturalWidth && draw(im); im.onload = go; im.src = `/film/stacks${v}.webp`; document.fonts.ready.then(go); addEventListener('resize', go); return () => { im.onload = null; removeEventListener('resize', go); }; }
+    if (still) { num.current.textContent = '3.25'; const im = new Image(), go = () => im.naturalWidth && draw(im); im.onload = go; im.src = art(`/film/stacks${v}.webp`); document.fonts.ready.then(go); addEventListener('resize', go); return () => { im.onload = null; removeEventListener('resize', go); }; }
     let tr = null; const f = film(`/film/stacks${v}`, count, () => tr?.redraw());
     tr = track(box.current, (p0) => { const p = Math.min(1, p0 / .8); const im = f.get(p); if (im) draw(im); num.current.textContent = (1 + 2.25 * Math.round(p * (count - 1)) / (count - 1)).toFixed(2).replace(/^1\.00$/, '1'); }, { settle: [.03, .8] });
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); f.start(); } }, { rootMargin: '250%' }); near.observe(box.current);
@@ -28,7 +28,7 @@ export default function Stacks() {
   }, [still, v, count, tall]);
   return (
     <section className="stacks pinned" id="stacks" ref={box}>
-      <div className="pin"><img className="cover" src={`/film/stacks${v}.webp`} alt="Two stacks of newspapers. The second is 3.25 times as tall as the first." loading="lazy" /><canvas ref={cv} aria-hidden="true" />
+      <div className="pin"><img className="cover" src={art(`/film/stacks${v}.webp`)} alt="Two stacks of newspapers. The second is 3.25 times as tall as the first." loading="lazy" /><canvas ref={cv} aria-hidden="true" />
         <div className="told"><b className="big"><span ref={num}>3.25</span><i>times</i></b><Story s={KUTUSH} org="Kutush pet shop" /></div>
       </div>
     </section>

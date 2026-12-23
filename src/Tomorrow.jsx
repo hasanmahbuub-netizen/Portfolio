@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ME, TOMORROW } from './content.js';
+import { useUnit } from './scroll.js';
 
 const d = new Date(); d.setDate(d.getDate() + 1);
 const date = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
@@ -7,7 +8,7 @@ const CO = 'Your company';
 
 /* The contact form sets the type of tomorrow's front page as the visitor writes. Sending opens their email app. */
 export default function Tomorrow() {
-  const [co, setCo] = useState(''), [pick, setPick] = useState(0), [name, setName] = useState(''), [msg, setMsg] = useState(''), [state, setState] = useState('set'); const page = useRef();
+  const [co, setCo] = useState(''), [pick, setPick] = useState(0), [name, setName] = useState(''), [msg, setMsg] = useState(''), [state, setState] = useState('set'); const page = useUnit(760);
   const t = TOMORROW[pick], who = co.trim() || CO, head = t.head.replace('{co}', who), size = head.length > 52 ? 'sm' : head.length > 40 ? 'md' : '';
   const send = (e) => {
     e.preventDefault(); const body = `Hello Mahbub,\n\nI am ${name.trim()}${co.trim() ? ` from ${co.trim()}` : ''}, and ${t.ask}.\n\n${msg.trim() ? `${msg.trim()}\n\n` : ''}Tomorrow’s headline: “${head}”\n`; const url = `mailto:${ME.email}?subject=${encodeURIComponent(`Tomorrow’s headline: ${head}`)}&body=${encodeURIComponent(body)}`;

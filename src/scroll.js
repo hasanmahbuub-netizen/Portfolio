@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, useLayoutEffect, useRef } from 'react';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /* Eased step of p between a and b. */
@@ -33,3 +33,10 @@ const media = (q) => { const m = window.matchMedia(q); return [(cb) => { m.addEv
 const tall = media('(max-aspect-ratio: 9/10)'), still = media('(prefers-reduced-motion: reduce)');
 export const useTall = () => useSyncExternalStore(...tall);
 export const useStill = () => useSyncExternalStore(still[0], () => still[1]() || !!navigator.connection?.saveData);
+
+/* One design pixel, --u, as plain px: Safari applies page zoom twice to font sizes made from cqw, so text outgrew its boxes at 115%. */
+export function useUnit(n) {
+  const ref = useRef(null);
+  useLayoutEffect(() => { const e = ref.current, set = () => e.style.setProperty('--u', `${parseFloat(getComputedStyle(e).width) / n}px`); set(); const o = new ResizeObserver(set); o.observe(e); return () => o.disconnect(); }, [n]);
+  return ref;
+}

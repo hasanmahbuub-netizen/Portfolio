@@ -1,13 +1,13 @@
-"""Prints the portrait as newspaper halftone: black dots, plus red dots for the pocket square.
+"""Prints the portrait as newspaper halftone. RED = True adds a red ink for a red pocket square (the photo in use has none).
 Also writes the coarse dot list used by the 300 shops section.   python3 tools/halftone.py"""
 import json, numpy as np
 from PIL import Image, ImageFilter
-A = 'tools/art/'
+A = 'tools/art/'; RED = False
 im = Image.open(A + 'portrait.jpg').convert('RGB'); mask = Image.open(A + 'portrait-mask.png').convert('L').resize(im.size)
 rgb = np.asarray(im).astype(float) / 255; m = np.asarray(mask).astype(float) / 255
 lum = rgb[..., 0] * .3 + rgb[..., 1] * .59 + rgb[..., 2] * .11
 red = np.clip((rgb[..., 0] - np.maximum(rgb[..., 1], rgb[..., 2]) - .22) * 5, 0, 1)
-H = np.arange(im.height)[:, None]; red = red * (H > 700) * (np.arange(im.width) > 600)
+H = np.arange(im.height)[:, None]; red = red * (H > 700) * (np.arange(im.width) > 600) * RED
 red = np.asarray(Image.fromarray((red * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.5))).astype(float) / 255
 # open the shadows: hair and suit must stay readable in ink
 sub = lum[m > .5]; lo, hi = np.percentile(sub, [1, 98]); t = np.clip((lum - lo) / (hi - lo), 0, 1) ** .62
