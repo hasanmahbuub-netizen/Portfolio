@@ -3,11 +3,11 @@
 const NEAR = 6, SPREAD = 12, HANDS = 3;
 /* some browsers cannot turn an AVIF file into a bitmap directly: use an ordinary picture there */
 const bitmap = (file) => createImageBitmap(file).catch(async () => { const im = new Image(), url = URL.createObjectURL(file); im.src = url; try { await im.decode(); return im; } finally { URL.revokeObjectURL(url); } });
-export function film(dir, count, onLoad) {
+export function film(dir, count, onLoad, onAll) {
   const files = new Array(count), pics = new Array(count), failed = new Set(), at = new Set(); let started = false, over = false, head = 0;
   const order = []; for (const s of [8, 4, 2, 1]) for (let i = 0; i < count; i += s) if (!order.includes(i)) order.push(i); if (!order.slice(0, 9).includes(count - 1)) order.splice(1, 0, count - 1);
   const anchor = (i) => i % SPREAD === 0 || i === count - 1, wanted = (i) => anchor(i) || Math.abs(i - head) <= NEAR;
-  const load = async () => { const next = async () => { const i = order.shift(); if (i === undefined || over) return; try { const r = await fetch(`${dir}/${String(i).padStart(3, '0')}.avif`); if (r.ok) { files[i] = await r.blob(); decode(); } } catch { /* the neighbour stands in */ } return next(); }; await Promise.all([0, 1, 2, 3, 4, 5].map(next)); };
+  const load = async () => { const next = async () => { const i = order.shift(); if (i === undefined || over) return; try { const r = await fetch(`${dir}/${String(i).padStart(3, '0')}.avif`); if (r.ok) { files[i] = await r.blob(); decode(); } } catch { /* the neighbour stands in */ } return next(); }; await Promise.all([0, 1, 2, 3, 4, 5].map(next)); if (!over) onAll?.(); };
   function decode() {
     for (let i = 0; i < count; i++) if (pics[i] && !wanted(i)) { pics[i].close?.(); pics[i] = undefined; }
     while (at.size < HANDS) {
