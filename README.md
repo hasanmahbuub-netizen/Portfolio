@@ -1,16 +1,37 @@
-# React + Vite
+# The Mahbub Chronicle
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The portfolio of Mahbub Hasan Anik as a newspaper that behaves like one: it unfolds, its photograph is made of dots, its results are stacked in copies, its pages turn, and its last front page is about the visitor.
 
-Currently, two official plugins are available:
+- **Edit the words:** `src/content.js`. The front page is also printed on the paper in the opening, so after changing its words run the steps under "Printing again".
+- **The page:** `src/App.jsx` puts the sections in order. Each interactive section has its own file: `Hero`, `Dots`, `Stacks`, `Classifieds`, `Proof`, `Book`, `Tomorrow`.
+- **How scenes follow the scroll:** `src/scroll.js`. A scene left half way plays on to its end, so a number never rests on a wrong value.
+- **The look:** `src/index.css`. Colours and typefaces are variables at the top.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
+```
 
-## React Compiler
+## Printing again
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Needs Blender 5.3, ffmpeg, Google Chrome and Python with Pillow and NumPy. `W` is a work folder outside the repo, and `npm run dev -- --port 5199` must be running.
 
-## Expanding the ESLint configuration
+```bash
+python3 tools/halftone.py              # portrait and dots, from tools/art/portrait.jpg
+tools/sheets.sh W                      # photographs the front page and the supplement pages
+tools/render-front.sh W                # the paper spinning in and unfolding
+tools/render-stacks.sh W               # the two stacks of newspapers
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/loupe.py -- W/loupe.png 1000
+python3 tools/encode.py W              # writes public/film, public/pages and public/loupe.webp
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Rendering skips frames that already exist, so empty the folders in `W` first when the page has changed.
+
+## Checking
+
+- `tools/tour.sh <url> <out.jpg> <width> <height> <columns> <tile width> [reduce|-] <stops>` photographs many scroll positions.
+- `node tools/act.mjs <url> <folder>` uses the site like a visitor: turns pages, moves the loupe, fills in the form, opens the menu.
+- `node tools/pace.mjs dist <width> <height> <runs> [slowdown]` scrolls the built site and lists slow frames. Close heavy programs first: a render running at the same time shows up as stutters.
+- `tools/webkit.swift` photographs the built site in Safari's engine (usage in the file). Always test the build, not only the dev server.
